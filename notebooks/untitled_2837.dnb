@@ -1,0 +1,26 @@
+{
+  "specVersion": "1.0.0",
+  "metadata": {
+    "title": "Untitled",
+    "description": "A new DartLab Notebook",
+    "language": "dart"
+  },
+  "kernel": {
+    "name": "dart",
+    "displayName": "Dart JIT"
+  },
+  "cells": [
+    {
+      "id": "cell_1",
+      "type": "markdown",
+      "source": "# New Notebook\n\nStart typing code or markdown here."
+    },
+    {
+      "id": "cell_2",
+      "type": "code",
+      "source": "print(\"Hello, DartLab!\");",
+      "executionCount": null,
+      "outputs": []
+    }
+  ]
+}

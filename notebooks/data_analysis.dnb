@@ -1,0 +1,72 @@
+{
+  "specVersion": "1.0.0",
+  "metadata": {
+    "title": "Data Analysis",
+    "description": "Demonstrating data operations and calculations in Dart",
+    "language": "dart"
+  },
+  "kernel": {
+    "name": "dart",
+    "displayName": "Dart JIT"
+  },
+  "cells": [
+    {
+      "id": "cell_da_1",
+      "type": "markdown",
+      "source": "# Simple Data Analysis in Dart\n\nWe can perform calculations and manipulate collections directly in cells."
+    },
+    {
+      "id": "cell_da_2",
+      "type": "code",
+      "source": "var scores = [88, 92, 79, 95, 100, 84];\nvar average = scores.reduce((a, b) => a + b) / scores.length;\nprint('Average Score: ${average.toStringAsFixed(2)}');",
+      "executionCount": 1,
+      "outputs": [
+        {
+          "type": "stdout",
+          "content": "Average Score: 89.67\n"
+        }
+      ]
+    },
+    {
+      "id": "cell_da_3",
+      "type": "markdown",
+      "source": "We can filter our scores to find students who passed (>= 85)."
+    },
+    {
+      "id": "cell_da_4",
+      "type": "code",
+      "source": "var passing = scores.where((s) => s >= 85).toList();\nprint('Passing Scores: $passing');",
+      "executionCount": 2,
+      "outputs": [
+        {
+          "type": "stdout",
+          "content": "Passing Scores: [88, 92, 95, 100]\n"
+        }
+      ]
+    },
+    {
+      "id": "cell_1782192579237",
+      "type": "code",
+      "source": "",
+      "executionCount": 3,
+      "outputs": [
+        {
+          "type": "stdout",
+          "content": "Result: \n"
+        }
+      ]
+    },
+    {
+      "id": "cell_1782192588867",
+      "type": "markdown",
+      "source": ""
+    },
+    {
+      "id": "cell_1782192590241",
+      "type": "code",
+      "source": "",
+      "executionCount": null,
+      "outputs": []
+    }
+  ]
+}
