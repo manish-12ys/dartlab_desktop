@@ -1,0 +1,125 @@
+name: Build & Release Desktop
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.platform.name }})
+    runs-on: ${{ matrix.platform.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - name: Linux
+            os: ubuntu-latest
+            target: linux
+            output_name: dartlab_desktop-linux-x64.tar.gz
+          - name: Windows
+            os: windows-latest
+            target: windows
+            output_name: dartlab_desktop-windows-x64.zip
+          - name: macOS
+            os: macos-latest
+            target: macos
+            output_name: dartlab_desktop-macos-x64.zip
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Linux Build Dependencies
+        if: matrix.platform.target == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Get Pub Dependencies
+        run: flutter pub get
+
+      - name: Enable Desktop Support
+        run: flutter config --enable-${{ matrix.platform.target }}-desktop
+
+      - name: Build Release Binary
+        run: flutter build ${{ matrix.platform.target }} --release
+
+      - name: Package Linux Release Bundle
+        if: matrix.platform.target == 'linux'
+        run: |
+          tar -czf ${{ matrix.platform.output_name }} -C build/linux/x64/release/bundle .
+
+      - name: Package Windows Release Bundle
+        if: matrix.platform.target == 'windows'
+        shell: pwsh
+        run: |
+          Compress-Archive -Path build\windows\x64\release\runner\* -DestinationPath ${{ matrix.platform.output_name }}
+
+      - name: Package macOS Release Bundle
+        if: matrix.platform.target == 'macos'
+        run: |
+          cd build/macos/Build/Products/Release
+          zip -r ../../../../${{ matrix.platform.output_name }} dartlab_desktop.app
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform.target }}-build
+          path: ${{ matrix.platform.output_name }}
+          if-no-files-found: error
+
+  release:
+    name: Publish Github Release
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Download Linux Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-build
+
+      - name: Download Windows Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build
+
+      - name: Download macOS Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build
+
+      - name: Create & Publish Github Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dartlab_desktop-linux-x64.tar.gz
+            dartlab_desktop-windows-x64.zip
+            dartlab_desktop-macos-x64.zip
+          draft: false
+          prerelease: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'latest' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/v') && format('Release {0}', github.ref_name) || 'Latest Development Build' }}
+          body: |
+            Release binaries for DartLab Desktop.
+            
+            ### Included Packages
+            - **Linux**: `dartlab_desktop-linux-x64.tar.gz` (extract and run `./dartlab_desktop`)
+            - **Windows**: `dartlab_desktop-windows-x64.zip` (extract and run `dartlab_desktop.exe`)
+            - **macOS**: `dartlab_desktop-macos-x64.zip` (extract and run `dartlab_desktop.app`)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
