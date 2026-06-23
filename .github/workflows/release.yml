@@ -64,13 +64,13 @@ jobs:
         if: matrix.platform.target == 'windows'
         shell: pwsh
         run: |
-          Compress-Archive -Path build\windows\x64\release\runner\* -DestinationPath ${{ matrix.platform.output_name }}
+          Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath ${{ matrix.platform.output_name }}
 
       - name: Package macOS Release Bundle
         if: matrix.platform.target == 'macos'
         run: |
           cd build/macos/Build/Products/Release
-          zip -r ../../../../${{ matrix.platform.output_name }} dartlab_desktop.app
+          zip -r "$GITHUB_WORKSPACE/${{ matrix.platform.output_name }}" dartlab_desktop.app
 
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
