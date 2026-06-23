@@ -55,6 +55,13 @@ jobs:
       - name: Build Release Binary
         run: flutter build ${{ matrix.platform.target }} --release
 
+      - name: List Windows Build Output
+        if: matrix.platform.target == 'windows'
+        shell: pwsh
+        run: |
+          Write-Host "Build directory contents:"
+          Get-ChildItem -Path build -Recurse -Directory
+
       - name: Package Linux Release Bundle
         if: matrix.platform.target == 'linux'
         run: |
